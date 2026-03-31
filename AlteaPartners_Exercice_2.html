@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Altea Partners — Exercice Analyse</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#1C2D40; --blue:#2563A8; --lblue:#D6E4F5;
+    --red:#C0392B; --green:#1A7A4A; --orange:#D35400;
+    --yellow:#FFF3CD; --sand:#F7F4EF; --ink:#1a1a1a;
+    --mid:#6b7280; --white:#ffffff; --border:#d1d9e0;
+    --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'DM Sans',sans-serif;background:var(--sand);color:var(--ink);font-size:15px;line-height:1.65}
+
+  .topbar{position:sticky;top:0;z-index:100;background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:56px;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+  .topbar-brand{font-family:'DM Serif Display',serif;font-size:1.15rem;color:#fff;letter-spacing:.02em}
+  .topbar-brand span{color:#89b4e8}
+  .topbar-nav{display:flex;gap:.5rem;align-items:center}
+  .tab-btn{background:none;border:none;cursor:pointer;color:#89b4e8;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:.45rem .9rem;border-radius:4px;transition:all .2s}
+  .tab-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+  .tab-btn.active{background:rgba(255,255,255,.14);color:#fff}
+
+  .timer-wrap{display:flex;align-items:center;gap:.6rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:.3rem .9rem}
+  .timer-display{font-family:'DM Mono',monospace;font-size:1.05rem;font-weight:500;color:#fff;letter-spacing:.05em;min-width:62px;text-align:center}
+  .timer-display.warning{color:#f59e0b}
+  .timer-display.danger{color:#ef4444}
+  .timer-btn{background:none;border:1px solid rgba(255,255,255,.25);border-radius:4px;color:#fff;cursor:pointer;font-size:.72rem;font-weight:600;padding:.2rem .55rem;letter-spacing:.04em;text-transform:uppercase;transition:all .15s}
+  .timer-btn:hover{background:rgba(255,255,255,.15)}
+
+  .panel{display:none}
+  .panel.active{display:block}
+  .page{max-width:900px;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+
+  .hero{background:var(--navy);color:#fff;padding:3.5rem 3rem;border-radius:12px;margin-bottom:2rem;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 20%,rgba(37,99,168,.5) 0%,transparent 60%);pointer-events:none}
+  .hero-label{font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#89b4e8;margin-bottom:.6rem}
+  .hero-title{font-family:'DM Serif Display',serif;font-size:2.4rem;line-height:1.15;margin-bottom:.8rem}
+  .hero-sub{font-size:.95rem;color:#c5d8ee;max-width:520px}
+
+  .card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.8rem 2rem;margin-bottom:1.25rem;box-shadow:var(--shadow)}
+  .card-title{font-family:'DM Serif Display',serif;font-size:1.15rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.6rem;color:var(--navy)}
+  .card-title .badge{background:var(--navy);color:#fff;font-family:'DM Mono',monospace;font-size:.68rem;font-weight:500;padding:.15rem .5rem;border-radius:3px;letter-spacing:.06em}
+
+  .message-bloc{border-left:3px solid var(--blue);background:#EEF5FC;border-radius:0 8px 8px 0;padding:1.2rem 1.5rem;margin:1rem 0}
+  .message-from{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:.6rem}
+  .message-text{font-size:.92rem;font-style:italic;color:#2a3a4a}
+  .message-cta{font-weight:600;color:var(--blue);margin-top:.6rem;font-style:normal}
+
+  .warn{border-left:3px solid var(--orange);background:var(--yellow);border-radius:0 6px 6px 0;padding:.8rem 1rem;font-size:.85rem;color:#7D3C00;margin:.75rem 0}
+
+  .table-toolbar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.8rem}
+  .filter-input{border:1px solid var(--border);border-radius:6px;padding:.45rem .8rem;font-family:'DM Sans',sans-serif;font-size:.82rem;outline:none;transition:border .2s;background:#fff}
+  .filter-input:focus{border-color:var(--blue)}
+  .filter-select{border:1px solid var(--border);border-radius:6px;padding:.45rem .7rem;font-family:'DM Sans',sans-serif;font-size:.82rem;background:#fff;cursor:pointer;outline:none}
+  .table-meta{font-size:.78rem;color:var(--mid);margin-left:auto;font-family:'DM Mono',monospace}
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  thead th{background:var(--navy);color:#fff;font-weight:500;font-size:.73rem;letter-spacing:.05em;text-transform:uppercase;padding:.65rem .75rem;text-align:left;white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0}
+  thead th:hover{background:#263d54}
+  thead th .si{margin-left:.3rem;opacity:.5;font-size:.65rem}
+  tbody tr{border-bottom:1px solid #eef0f3;transition:background .12s}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr:hover{background:#f0f6ff}
+  tbody td{padding:.55rem .75rem;white-space:nowrap;color:var(--ink)}
+  tbody td.mono{font-family:'DM Mono',monospace;font-size:.78rem}
+  tbody td.right{text-align:right}
+  tbody td.missing{color:#bbb;font-style:italic}
+  .type-badge{display:inline-block;font-size:.68rem;font-weight:600;letter-spacing:.04em;padding:.15rem .5rem;border-radius:3px;white-space:nowrap}
+  .b-audit{background:#FDE8E8;color:var(--red)}
+  .b-strat{background:#E8F0FD;color:#1a4fa8}
+  .b-cond{background:#E8F8EE;color:var(--green)}
+  .b-facil{background:#FFF0E8;color:var(--orange)}
+  .b-form{background:#F0E8FF;color:#6B21A8}
+  .b-other{background:#f0f0f0;color:#555}
+
+  .cost-table{width:100%;border-collapse:collapse;font-size:.88rem}
+  .cost-table th{background:var(--navy);color:#fff;padding:.6rem 1rem;text-align:left;font-weight:500;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+  .cost-table td{padding:.6rem 1rem;border-bottom:1px solid #eef0f3}
+  .cost-table tr:last-child td{border-bottom:none}
+  .cost-table tr:nth-child(even) td{background:var(--lblue)}
+  .cost-highlight{font-family:'DM Mono',monospace;font-weight:500;color:var(--navy)}
+
+  .question-box{border:2px solid var(--blue);border-radius:10px;padding:1.8rem 2rem;text-align:center;margin:1.5rem 0;background:linear-gradient(135deg,#EEF5FC 0%,#f7fbff 100%)}
+  .q-label{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:.5rem}
+  .q-text{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--navy);margin-bottom:.5rem;line-height:1.2}
+  .q-sub{font-size:.9rem;color:var(--mid);font-style:italic}
+
+  .upload-zone{border:2px dashed var(--border);border-radius:10px;padding:2.5rem;text-align:center;cursor:pointer;transition:all .2s;background:#fafafa}
+  .upload-zone:hover,.upload-zone.dragover{border-color:var(--blue);background:#EEF5FC}
+  .upload-icon{font-size:2.2rem;margin-bottom:.6rem}
+  .upload-label{font-size:.9rem;color:var(--mid)}
+  .upload-label strong{color:var(--blue)}
+  .upload-input{display:none}
+  .upload-success{background:#E8F8EE;border:1px solid #a3d9b8;border-radius:8px;padding:1rem 1.4rem;display:flex;align-items:center;gap:.8rem;color:var(--green);font-size:.9rem}
+  .upload-success .filename{font-family:'DM Mono',monospace;font-size:.82rem;color:var(--ink)}
+
+  .struct-table{width:100%;border-collapse:collapse;font-size:.85rem}
+  .struct-table th{background:var(--lblue);color:var(--navy);padding:.55rem .9rem;text-align:left;font-weight:600;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase}
+  .struct-table td{padding:.55rem .9rem;border-bottom:1px solid #eef0f3}
+  .struct-table tr:last-child td{border-bottom:none}
+  .struct-table tr:nth-child(even) td{background:#f9fafb}
+
+  .guide-list{list-style:none;padding:0}
+  .guide-list li{display:flex;gap:.75rem;align-items:flex-start;padding:.55rem 0;border-bottom:1px solid #f0f2f5;font-size:.9rem}
+  .guide-list li:last-child{border-bottom:none}
+  .guide-num{background:var(--lblue);color:var(--navy);font-family:'DM Mono',monospace;font-size:.72rem;font-weight:600;min-width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.1rem}
+
+  .constraints{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+  .constraint-item{display:flex;gap:.6rem;align-items:flex-start;background:#f9fafb;border:1px solid var(--border);border-radius:6px;padding:.75rem .9rem;font-size:.85rem}
+  .constraint-icon{font-size:1rem;flex-shrink:0;margin-top:.05rem}
+
+  .btn-primary{display:inline-flex;align-items:center;gap:.5rem;background:var(--blue);color:#fff;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.85rem;letter-spacing:.03em;padding:.7rem 1.4rem;border-radius:7px;border:none;cursor:pointer;text-decoration:none;transition:all .2s;box-shadow:0 2px 8px rgba(37,99,168,.3)}
+  .btn-primary:hover{background:#1a4fa8;transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,99,168,.35)}
+  .btn-secondary{display:inline-flex;align-items:center;gap:.5rem;background:transparent;color:var(--blue);font-family:'DM Sans',sans-serif;font-weight:500;font-size:.85rem;padding:.65rem 1.2rem;border-radius:7px;border:1.5px solid var(--blue);cursor:pointer;transition:all .2s;text-decoration:none}
+  .btn-secondary:hover{background:#EEF5FC}
+  .btn-row{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-top:1rem}
+
+  .footer{text-align:center;padding:2rem;font-size:.78rem;color:var(--mid);border-top:1px solid var(--border);margin-top:3rem}
+
+  @media(max-width:640px){
+    .topbar-nav{gap:.2rem}
+    .tab-btn{padding:.4rem .5rem;font-size:.7rem}
+    .hero{padding:2rem 1.5rem}
+    .hero-title{font-size:1.8rem}
+    .constraints{grid-template-columns:1fr}
+    .card{padding:1.2rem 1rem}
+    .timer-wrap{padding:.3rem .5rem}
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-brand">Altea <span>Partners</span></div>
+  <div class="topbar-nav">
+    <button class="tab-btn active" onclick="showPanel('brief')">Brief</button>
+    <button class="tab-btn" onclick="showPanel('donnees')">Données</button>
+    <button class="tab-btn" onclick="showPanel('livrable')">Livrable</button>
+  </div>
+  <div class="timer-wrap">
+    <div class="timer-display" id="timerDisplay">35:00</div>
+    <button class="timer-btn" id="timerBtn" onclick="toggleTimer()">▶ Start</button>
+    <button class="timer-btn" onclick="resetTimer()" title="Réinitialiser">↺</button>
+  </div>
+</nav>
+
+<!-- BRIEF -->
+<div class="panel active" id="panel-brief">
+<div class="page">
+  <div class="hero">
+    <div class="hero-label">Exercice d'analyse stratégique</div>
+    <h1 class="hero-title">Altea Partners<br>Note de recommandation</h1>
+    <p class="hero-sub">Vous disposez de 35 minutes pour analyser les données et formuler une recommandation à votre Directeur associé.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="badge">1</span> Contexte</div>
+    <p>Altea Partners est un cabinet de conseil en management. Il intervient sur cinq types de missions — stratégie &amp; transformation, audit &amp; diagnostic, conduite du changement, facilitation &amp; ateliers, formation &amp; coaching — auprès d'une douzaine de clients dans des secteurs variés.</p>
+    <p style="margin-top:.75rem">Depuis 18 mois, la montée en puissance de l'intelligence artificielle générative transforme le marché du conseil. Certaines missions traditionnellement portées par des équipes importantes peuvent désormais être partiellement automatisées. La direction s'interroge sur ses priorités de développement pour l'an prochain.</p>
+    <div class="message-bloc">
+      <div class="message-from">✉ Message de votre Directeur associé — reçu ce matin</div>
+      <p class="message-text">
+        « J'ai un conseil de direction demain matin. L'un des points à l'ordre du jour : faut-il qu'on continue à développer commercialement notre offre Audit &amp; diagnostic ?<br><br>
+        On a eu une bonne année sur ce segment, mais j'ai quelques doutes. Les équipes semblent débordées sur certaines missions, et j'entends de plus en plus parler d'outils d'IA qui commencent à faire ce qu'on faisait nous-mêmes.<br><br>
+        <span class="message-cta">J'ai besoin d'une réponse claire : on accélère ou on freine ? Trois arguments chiffrés. Une page. »</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">Votre mission</div>
+    <div class="q-text">« Audit &amp; diagnostic : on accélère ou on freine ? »</div>
+    <div class="q-sub">Une recommandation claire — trois arguments chiffrés — une page</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="badge">2</span> Données disponibles</div>
+    <p style="margin-bottom:.9rem">Vous disposez de deux sources — accessibles dans l'onglet <strong>Données</strong> :</p>
+    <table class="struct-table">
+      <thead><tr><th>Source</th><th>Contenu</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Fichier Excel</strong></td><td>82 missions sur l'année N — export CRM brut, 10 colonnes</td></tr>
+        <tr><td><strong>Note financière</strong></td><td>Coût journalier moyen par type de mission (chargé, toutes charges)</td></tr>
+      </tbody>
+    </table>
+    <div class="warn" style="margin-top:.9rem">⚠ Données issues d'un export brut non retraité. Certains libellés varient et certaines valeurs sont manquantes. C'est à vous d'en tenir compte.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="badge">3</span> Structure de votre note</div>
+    <table class="struct-table">
+      <thead><tr><th>#</th><th>Partie</th><th>Contenu attendu</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1</strong></td><td><strong>Diagnostic</strong></td><td>Les faits clés sur l'Audit &amp; diagnostic — chiffrés, issus des deux sources.</td></tr>
+        <tr><td><strong>2</strong></td><td><strong>Interprétation</strong></td><td>Ce que ces faits signifient, notamment en termes de rentabilité réelle et de pression IA.</td></tr>
+        <tr><td><strong>3</strong></td><td><strong>Recommandation</strong></td><td>Accélérer ou freiner ? 3 arguments chiffrés. Assumez une position.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="badge">4</span> Contraintes &amp; règles du jeu</div>
+    <div class="constraints">
+      <div class="constraint-item"><span class="constraint-icon">⏱</span><span><strong>35 minutes</strong> pour l'analyse et la rédaction</span></div>
+      <div class="constraint-item"><span class="constraint-icon">📄</span><span><strong>Une page maximum</strong> — trois parties distinctes</span></div>
+      <div class="constraint-item"><span class="constraint-icon">💼</span><span>Langage de manager, pas de jargon technique</span></div>
+      <div class="constraint-item"><span class="constraint-icon">🔗</span><span>Croiser les deux sources est nécessaire pour calculer la marge réelle</span></div>
+      <div class="constraint-item"><span class="constraint-icon">⚠</span><span>Les données comportent des anomalies — les identifier fait partie de l'exercice</span></div>
+      <div class="constraint-item"><span class="constraint-icon">👤</span><span>Travail individuel — restitution collective ensuite</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="badge">5</span> Questions pour guider votre analyse <span style="font-family:'DM Sans';font-size:.78rem;font-weight:400;color:var(--mid)">(optionnel)</span></div>
+    <ul class="guide-list">
+      <li><span class="guide-num">Q</span>Combien de missions Audit y a-t-il sur l'année ? Quel CA représentent-elles ?</li>
+      <li><span class="guide-num">Q</span>Les jours réalisés dépassent-ils souvent les jours vendus ? Qu'est-ce que cela implique pour la marge réelle une fois le coût journalier appliqué ?</li>
+      <li><span class="guide-num">Q</span>La marge % de l'Audit est-elle meilleure ou moins bonne que celle des autres types de mission ?</li>
+      <li><span class="guide-num">Q</span>La répartition S1 / S2 des missions Audit est-elle homogène ? Que cela suggère-t-il sur la tendance en cours d'année ?</li>
+      <li><span class="guide-num">Q</span>Avez-vous vérifié que tous les libellés « Audit » dans le fichier désignent bien le même type de mission ?</li>
+    </ul>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-primary" onclick="showPanel('donnees')">Accéder aux données →</button>
+  </div>
+</div>
+</div>
+
+<!-- DONNÉES -->
+<div class="panel" id="panel-donnees">
+<div class="page">
+
+  <div class="card">
+    <div class="card-title">📥 Télécharger le fichier Excel</div>
+    <p style="margin-bottom:1rem;font-size:.9rem;color:var(--mid)">Fichier Excel avec les 82 missions — tableau structuré, filtres et TCD disponibles.</p>
+    <a id="xlsxLink" class="btn-primary" download="AlteaPartners_Participants_AnneeN.xlsx">⬇ Télécharger AlteaPartners_Participants_AnneeN.xlsx</a>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💼 Note Direction financière &amp; RH</div>
+    <p style="margin-bottom:.9rem;font-size:.85rem;color:var(--mid);font-style:italic">Coût journalier moyen par type de mission (chargé — salaire + charges + frais généraux alloués)</p>
+    <table class="cost-table">
+      <thead><tr><th>Type de mission</th><th>Profil type mobilisé</th><th>Coût journalier moyen</th></tr></thead>
+      <tbody>
+        <tr><td>Stratégie &amp; transformation</td><td>Senior / Manager</td><td class="cost-highlight">900 €/j</td></tr>
+        <tr><td>Audit &amp; diagnostic</td><td>Consultant senior</td><td class="cost-highlight">850 €/j</td></tr>
+        <tr><td>Conduite du changement</td><td>Consultant confirmé</td><td class="cost-highlight">700 €/j</td></tr>
+        <tr><td>Facilitation &amp; ateliers</td><td>Consultant junior / intermédiaire</td><td class="cost-highlight">400 €/j</td></tr>
+        <tr><td>Formation &amp; coaching</td><td>Consultant / Formateur</td><td class="cost-highlight">480 €/j</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:.7rem;font-size:.75rem;color:var(--mid)">Source : Contrôle de gestion Altea Partners — données Année N</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Tableau interactif — 82 missions</div>
+    <div class="warn">⚠ Données affichées telles quelles — export brut. Certains libellés varient et certaines valeurs sont manquantes.</div>
+    <div class="table-toolbar" style="margin-top:.9rem">
+      <input class="filter-input" type="text" id="filterText" placeholder="🔍 Rechercher..." oninput="filterTable()">
+      <select class="filter-select" id="filterType" onchange="filterTable()">
+        <option value="">Tous les types</option>
+        <option>Audit &amp; diagnostic</option>
+        <option>Audit et diagnostic</option>
+        <option>Stratégie &amp; transformation</option>
+        <option>Stratégie et transformation</option>
+        <option>Conduite du changement</option>
+        <option>Change management</option>
+        <option>Facilitation &amp; ateliers</option>
+        <option>Facilitation &amp; design d'ateliers</option>
+        <option>Formation &amp; coaching</option>
+        <option>Coaching &amp; formation</option>
+      </select>
+      <select class="filter-select" id="filterSem" onchange="filterTable()">
+        <option value="">S1 + S2</option>
+        <option value="S1">S1 seulement</option>
+        <option value="S2">S2 seulement</option>
+      </select>
+      <button class="btn-secondary" onclick="clearFilters()" style="padding:.4rem .8rem;font-size:.78rem">✕ Effacer</button>
+      <span class="table-meta" id="rowCount">82 / 82 lignes</span>
+    </div>
+    <div class="table-wrap">
+      <table id="missionsTable">
+        <thead><tr>
+          <th onclick="sortTable(0)">ID<span class="si">⇅</span></th>
+          <th onclick="sortTable(1)">Mois<span class="si">⇅</span></th>
+          <th onclick="sortTable(2)">Sem.<span class="si">⇅</span></th>
+          <th onclick="sortTable(3)">Client<span class="si">⇅</span></th>
+          <th onclick="sortTable(4)">Secteur<span class="si">⇅</span></th>
+          <th onclick="sortTable(5)">Type de mission<span class="si">⇅</span></th>
+          <th onclick="sortTable(6)">J. vendus<span class="si">⇅</span></th>
+          <th onclick="sortTable(7)">J. réalisés<span class="si">⇅</span></th>
+          <th onclick="sortTable(8)">TJM (€/j)<span class="si">⇅</span></th>
+          <th onclick="sortTable(9)">CA (€)<span class="si">⇅</span></th>
+        </tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="showPanel('brief')">← Brief</button>
+    <button class="btn-primary" onclick="showPanel('livrable')">Soumettre ma note →</button>
+  </div>
+</div>
+</div>
+
+<!-- LIVRABLE -->
+<div class="panel" id="panel-livrable">
+<div class="page">
+  <div class="hero" style="padding:2.5rem 2.5rem">
+    <div class="hero-label">Étape finale</div>
+    <h1 class="hero-title" style="font-size:1.8rem">Déposer votre note</h1>
+    <p class="hero-sub">Rédigez votre note d'une page (Word, PDF ou texte) et déposez-la ici.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Rappel — Structure attendue</div>
+    <table class="struct-table">
+      <thead><tr><th>Partie</th><th>Contenu</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. Diagnostic</strong></td><td>3 faits clés chiffrés sur l'Audit &amp; diagnostic</td></tr>
+        <tr><td><strong>2. Interprétation</strong></td><td>Ce que ces faits signifient pour Altea Partners</td></tr>
+        <tr><td><strong>3. Recommandation</strong></td><td>Accélérer ou freiner ? 3 arguments chiffrés</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📎 Déposer votre fichier</div>
+    <div class="upload-zone" id="uploadZone"
+         onclick="document.getElementById('fileInput').click()"
+         ondragover="handleDragOver(event)"
+         ondragleave="handleDragLeave(event)"
+         ondrop="handleDrop(event)">
+      <div class="upload-icon">📄</div>
+      <div class="upload-label">
+        <strong>Cliquez pour choisir un fichier</strong> ou glissez-déposez ici<br>
+        <span style="font-size:.78rem;margin-top:.3rem;display:block">Word (.docx), PDF ou texte (.txt) — 1 page maximum</span>
+      </div>
+    </div>
+    <input type="file" id="fileInput" class="upload-input" accept=".docx,.pdf,.txt,.doc" onchange="handleFileSelect(event)">
+    <div id="uploadSuccess" style="display:none;margin-top:.75rem"></div>
+  </div>
+
+  <div class="card" style="background:#f9fafb">
+    <div class="card-title" style="color:var(--mid)">⏭ Prochaine étape</div>
+    <p style="font-size:.88rem;color:var(--mid)">Une fois le fichier déposé, votre facilitateur animera la restitution collective. Vous serez invité à présenter votre recommandation en 2 minutes, puis le groupe débattra des divergences d'analyse.</p>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="showPanel('donnees')">← Données</button>
+  </div>
+</div>
+</div>
+
+<div class="footer">Altea Partners — Exercice de formation interne &nbsp;·&nbsp; Données fictives à des fins pédagogiques</div>
+
+<script>
+const MISSIONS = [{"id": "M001", "mois": "Sep", "semestre": "S2", "client": "Allianz France", "secteur": "Banque & Assurance", "type": "Stratégie et transformation", "jv": 28, "jr": 38.6, "tjm": 2450, "ca": 68600}, {"id": "M002", "mois": "Déc", "semestre": "S2", "client": "Carrefour Group", "secteur": "Retail", "type": "Formation & coaching", "jv": 3, "jr": 3.0, "tjm": null, "ca": 4050}, {"id": "M003", "mois": "Jun", "semestre": "S1", "client": "ArcelorMittal", "secteur": "Industrie", "type": "Stratégie & transformation", "jv": 11, "jr": 15.0, "tjm": 2000, "ca": 22000}, {"id": "M004", "mois": "Oct", "semestre": "S2", "client": "ArcelorMittal", "secteur": "Industrie", "type": "Conduite du changement", "jv": 10, "jr": 12.8, "tjm": 2000, "ca": 20000}, {"id": "M005", "mois": "Fév", "semestre": "S1", "client": "Groupe Meridia", "secteur": "Industrie", "type": "Conduite du changement", "jv": 18, "jr": 16.7, "tjm": 1850, "ca": 33300}, {"id": "M006", "mois": "Nov", "semestre": "S2", "client": "BNP Conseil", "secteur": "Banque & Assurance", "type": "Audit & diagnostic", "jv": 6, "jr": 9.3, "tjm": 1850, "ca": 11100}, {"id": "M007", "mois": "Nov", "semestre": "S2", "client": "Sanofi", "secteur": "Santé", "type": "Facilitation & design d'ateliers", "jv": 3, "jr": 2.8, "tjm": 1350, "ca": 4050}, {"id": "M008", "mois": "Jul", "semestre": "S2", "client": "BNP Conseil", "secteur": "Banque & Assurance", "type": "Facilitation & design d'ateliers", "jv": 2, "jr": 1.9, "tjm": 1200, "ca": 2400}, {"id": "M009", "mois": "Jan", "semestre": "S1", "client": "BNP Conseil", "secteur": "Banque & Assurance", "type": "Stratégie & transformation", "jv": 5, "jr": 5.5, "tjm": 2500, "ca": 12500}, {"id": "M010", "mois": "Aoû", "semestre": "S2", "client": "AP-HP", "secteur": "Santé", "type": "Stratégie & transformation", "jv": 27, "jr": 24.6, "tjm": 2400, "ca": 64800}, {"id": "M011", "mois": "Oct", "semestre": "S2", "client": "Sopra Steria", "secteur": "Tech & Digital", "type": "Change management", "jv": 39, "jr": 35.3, "tjm": 1850, "ca": 72150}, {"id": "M012", "mois": "Fév", "semestre": "S1", "client": "Sopra Steria", "secteur": "Tech & Digital", "type": "Audit & diagnostic", "jv": 6, "jr": 5.7, "tjm": 1650, "ca": 9900}, {"id": "M013", "mois": "Nov", "semestre": "S2", "client": "Sanofi", "secteur": "Santé", "type": "Audit & diagnostic", "jv": 3, "jr": 2.9, "tjm": 2250, "ca": 6750}, {"id": "M014", "mois": "Nov", "semestre": "S2", "client": "Meridia Consulting", "secteur": "Tech & Digital", "type": "Change management", "jv": 26, "jr": 25.0, "tjm": 1950, "ca": 50700}, {"id": "M015", "mois": "Fév", "semestre": "S1", "client": "Sanofi", "secteur": "Santé", "type": "Conduite du changement", "jv": 19, "jr": 17.2, "tjm": 1850, "ca": 35150}, {"id": "M016", "mois": "Aoû", "semestre": "S2", "client": "SNCF", "secteur": "Transport & Logistique", "type": "Coaching & formation", "jv": 6, "jr": 5.7, "tjm": 1650, "ca": 9900}, {"id": "M017", "mois": "Fév", "semestre": "S1", "client": "ArcelorMittal", "secteur": "Industrie", "type": "Coaching & formation", "jv": 10, "jr": 9.3, "tjm": 1750, "ca": 17500}, {"id": "M018", "mois": "Jul", "semestre": "S2", "client": "EDF", "secteur": "Énergie", "type": "Facilitation & ateliers", "jv": 5, "jr": 5.0, "tjm": 950, "ca": 4750}, {"id": "M019", "mois": "Mar", "semestre": "S1", "client": "BNP Conseil", "secteur": "Banque & Assurance", "type": "Stratégie & transformation", "jv": 26, "jr": 29.8, "tjm": 1900, "ca": 49400}, {"id": "M020", "mois": "Fév", "semestre": "S1", "client": "AP-HP", "secteur": "Santé", "type": "Facilitation & design d'ateliers", "jv": 1, "jr": 0.9, "tjm": 1100, "ca": 1100}, {"id": "M021", "mois": "Aoû", "semestre": "S2", "client": "Carrefour Group", "secteur": "Retail", "type": "Audit et diagnostic", "jv": 3, "jr": 4.1, "tjm": 2100, "ca": 6300}, {"id": "M022", "mois": "Déc", "semestre": "S2", "client": "ArcelorMittal", "secteur": "Industrie", "type": "Audit & diagnostic", "jv": 17, "jr": 16.4, "tjm": 2200, "ca": 37400}, {"id": "M023", "mois": "Jun", "semestre": "S1", "client": "EDF", "secteur": "Énergie", "type": "Change management", "jv": 18, "jr": 16.8, "tjm": 1950, "ca": 35100}, {"id": "M024", "mois": "Déc", "semestre": "S2", "client": "AP-HP", "secteur": "Santé", "type": "Facilitation & design d'ateliers", "jv": 5, "jr": 4.5, "tjm": 950, "ca": 4750}, {"id": "M025", "mois": "Jan", "semestre": "S1", "client": "SNCF", "secteur": "Transport & Logistique", "type": "Stratégie & transformation", "jv": 23, "jr": 28.9, "tjm": 2450, "ca": 56350}, {"id": "M026", "mois": "Sep", "semestre": "S2", "client": "Sopra Steria", "secteur": "Tech & Digital", "type": "Coaching & formation", "jv": 7, "jr": 7.6, "tjm": 1800, "ca": 12600}, {"id": "M027", "mois": "Oct", "semestre": "S2", "client": "EDF", "secteur": "Énergie", "type": "Stratégie & transformation", "jv": 24, "jr": 22.3, "tjm": 2800, "ca": 67200}, {"id": "M028", "mois": "Nov", "semestre": "S2", "client": "BNP Conseil", "secteur": "Banque & Assurance", "type": "Facilitation & design d'ateliers", "jv": 1, "jr": 1.1, "tjm": 1150, "ca": 1150}, {"id": "M029", "mois": "Jun", "semestre": "S1", "client": "BNP Conseil", "secteur": "Banque & Assurance", "type": "Stratégie & transformation", "jv": 14, "jr": 15.2, "tjm": 2450, "ca": 34300}, {"id": "M030", "mois": "Jan", "semestre": "S1", "client": "Allianz France", "secteur": "Banque & Assurance", "type": "Stratégie & transformation", "jv": 26, "jr": 23.4, "tjm": 2550, "ca": 66300}, {"id": "M031", "mois": "Mar", "semestre": "S1", "client": "Groupe Meridia", "secteur": "Industrie", "type": "Conduite du changement", "jv": 27, "jr": 26.7, "tjm": 1600, "ca": 43200}, {"id": "M032", "mois": "Oct", "semestre": "S2", "client": "Capgemini", "secteur": "Tech & Digital", "type": "Facilitation & design d'ateliers", "jv": 5, "jr": 5.0, "tjm": 1200, "ca": 6000}, {"id": "M033", "mois": "Fév", "semestre": "S1", "client": "Sanofi", "secteur": "Santé", "type": "Audit & diagnostic", "jv": 16, "jr": 18.2, "tjm": 1700, "ca": 27200}, {"id": "M034", "mois": "Sep", "semestre": "S2", "client": "SNCF", "secteur": "Transport & Logistique", "type": "Audit & diagnostic", "jv": 13, "jr": 11.7, "tjm": 1750, "ca": 22750}, {"id": "M035", "mois": "Oct", "semestre": "S2", "client": "ArcelorMittal", "secteur": "Industrie", "type": "Coaching & formation", "jv": 12, "jr": 12.4, "tjm": 1300, "ca": 15600}, {"id": "M036", "mois": "Mar", "semestre": "S1", "client": "AP-HP", "secteur": "Santé", "type": "Audit et diagnostic", "jv": 14, "jr": 16.9, "tjm": 1900, "ca": 26600}, {"id": "M037", "mois": "Nov", "semestre": "S2", "client": "Meridia Consulting", "secteur": "Tech & Digital", "type": "Change management", "jv": 40, "jr": 42.7, "tjm": 1550, "ca": 62000}, {"id": "M038", "mois": "Déc", "semestre": "S2", "client": "Meridia Consulting", "secteur": "Tech & Digital", "type": "Facilitation & design d'ateliers", "jv": 2, "jr": 2.1, "tjm": 900, "ca": 1800}, {"id": "M039", "mois": "Mar", "semestre": "S1", "client": "ArcelorMittal", "secteur": "Industrie", "type": "Audit & diagnostic", "jv": 19, "jr": 27.0, "tjm": 2350, "ca": 44650}, {"id": "M040", "mois": "Déc", "semestre": "S2", "client": "BNP Conseil", "secteur": "Banque & Assurance", "type": "Conduite du changement", "jv": 10, "jr": 9.9, "tjm": null, "ca": 17000}, {"id": "M041", "mois": "Oct", "semestre": "S2", "client": "Sopra Steria", "secteur": "Tech & Digital", "type": "Audit et diagnostic", "jv": 13, "jr": 18.6, "tjm": 1800, "ca": 23400}, {"id": "M042", "mois": "Nov", "semestre": "S2", "client": "ArcelorMittal", "secteur": "Industrie", "type": "Facilitation & ateliers", "jv": 3, "jr": 3.0, "tjm": 1050, "ca": 3150}, {"id": "M043", "mois": "Avr", "semestre": "S1", "client": "Carrefour Group", "secteur": "Retail", "type": "Audit & diagnostic", "jv": 14, "jr": 16.7, "tjm": 1700, "ca": 23800}, {"id": "M044", "mois": "Oct", "semestre": "S2", "client": "Meridia Consulting", "secteur": "Tech & Digital", "type": "Facilitation & ateliers", "jv": 5, "jr": 4.5, "tjm": 1050, "ca": 5250}, {"id": "M045", "mois": "Jun", "semestre": "S1", "client": "Carrefour Group", "secteur": "Retail", "type": "Coaching & formation", "jv": 3, "jr": 2.9, "tjm": 1650, "ca": 4950}, {"id": "M046", "mois": "Oct", "semestre": "S2", "client": "ArcelorMittal", "secteur": "Industrie", "type": "Coaching & formation", "jv": 2, "jr": 2.0, "tjm": 1300, "ca": 2600}, {"id": "M047", "mois": "Jan", "semestre": "S1", "client": "Capgemini", "secteur": "Tech & Digital", "type": "Audit & diagnostic", "jv": 16, "jr": 14.5, "tjm": 2200, "ca": 35200}, {"id": "M048", "mois": "Jun", "semestre": "S1", "client": "AP-HP", "secteur": "Santé", "type": "Audit et diagnostic", "jv": 11, "jr": 18.1, "tjm": 1800, "ca": 19800}, {"id": "M049", "mois": "Sep", "semestre": "S2", "client": "SNCF", "secteur": "Transport & Logistique", "type": "Stratégie & transformation", "jv": 22, "jr": 20.3, "tjm": 1950, "ca": 42900}, {"id": "M050", "mois": "Fév", "semestre": "S1", "client": "SNCF", "secteur": "Transport & Logistique", "type": "Formation & coaching", "jv": 9, "jr": 8.1, "tjm": 1600, "ca": 14400}, {"id": "M051", "mois": "Déc", "semestre": "S2", "client": "Groupe Meridia", "secteur": "Industrie", "type": "Facilitation & ateliers", "jv": 1, "jr": 0.9, "tjm": 1100, "ca": 1100}, {"id": "M052", "mois": "Mar", "semestre": "S1", "client": "AP-HP", "secteur": "Santé", "type": "Audit & diagnostic", "jv": 4, "jr": 3.5, "tjm": 2250, "ca": 9000}, {"id": "M053", "mois": "Fév", "semestre": "S1", "client": "Groupe Meridia", "secteur": "Industrie", "type": "Change management", "jv": 14, "jr": 15.6, "tjm": 1700, "ca": 23800}, {"id": "M054", "mois": "Mai", "semestre": "S1", "client": "Capgemini", "secteur": "Tech & Digital", "type": "Change management", "jv": 40, "jr": 44.1, "tjm": 1650, "ca": 66000}, {"id": "M055", "mois": "Oct", "semestre": "S2", "client": "EDF", "secteur": "Énergie", "type": "Stratégie et transformation", "jv": 14, "jr": 13.7, "tjm": 1900, "ca": 26600}, {"id": "M056", "mois": "Nov", "semestre": "S2", "client": "Allianz France", "secteur": "Banque & Assurance", "type": "Formation & coaching", "jv": 4, "jr": 3.7, "tjm": 1550, "ca": 6200}, {"id": "M057", "mois": "Jun", "semestre": "S1", "client": "EDF", "secteur": "Énergie", "type": "Stratégie & transformation", "jv": 20, "jr": 18.0, "tjm": 2700, "ca": 54000}, {"id": "M058", "mois": "Jul", "semestre": "S2", "client": "ArcelorMittal", "secteur": "Industrie", "type": "Audit & diagnostic", "jv": 15, "jr": 13.8, "tjm": 1850, "ca": 27750}, {"id": "M059", "mois": "Jul", "semestre": "S2", "client": "Sanofi", "secteur": "Santé", "type": "Conduite du changement", "jv": 17, "jr": 15.8, "tjm": 2000, "ca": 34000}, {"id": "M060", "mois": "Sep", "semestre": "S2", "client": "Carrefour Group", "secteur": "Retail", "type": "Stratégie et transformation", "jv": 35, "jr": 31.0, "tjm": 1950, "ca": 68250}, {"id": "M061", "mois": "Oct", "semestre": "S2", "client": "ArcelorMittal", "secteur": "Industrie", "type": "Facilitation & ateliers", "jv": 3, "jr": 2.6, "tjm": 1250, "ca": 3750}, {"id": "M062", "mois": "Jun", "semestre": "S1", "client": "Sopra Steria", "secteur": "Tech & Digital", "type": "Audit & diagnostic", "jv": 20, "jr": 18.0, "tjm": 2150, "ca": 43000}, {"id": "M063", "mois": "Fév", "semestre": "S1", "client": "Sanofi", "secteur": "Santé", "type": "Conduite du changement", "jv": 37, "jr": 34.3, "tjm": 1950, "ca": 72150}, {"id": "M064", "mois": "Jul", "semestre": "S2", "client": "SNCF", "secteur": "Transport & Logistique", "type": "Stratégie & transformation", "jv": 35, "jr": 34.2, "tjm": 2000, "ca": 70000}, {"id": "M065", "mois": "Oct", "semestre": "S2", "client": "EDF", "secteur": "Énergie", "type": "Change management", "jv": 30, "jr": 28.1, "tjm": 1450, "ca": 43500}, {"id": "M066", "mois": "Jan", "semestre": "S1", "client": "Carrefour Group", "secteur": "Retail", "type": "Stratégie et transformation", "jv": 5, "jr": 6.8, "tjm": 1950, "ca": 9750}, {"id": "M067", "mois": "Mai", "semestre": "S1", "client": "EDF", "secteur": "Énergie", "type": "Audit & diagnostic", "jv": 16, "jr": 14.9, "tjm": 2250, "ca": 36000}, {"id": "M068", "mois": "Sep", "semestre": "S2", "client": "Capgemini", "secteur": "Tech & Digital", "type": "Stratégie & transformation", "jv": 24, "jr": 21.5, "tjm": 2150, "ca": 51600}, {"id": "M069", "mois": "Mar", "semestre": "S1", "client": "Groupe Meridia", "secteur": "Industrie", "type": "Stratégie et transformation", "jv": 26, "jr": 33.8, "tjm": 1800, "ca": 46800}, {"id": "M070", "mois": "Déc", "semestre": "S2", "client": "Carrefour Group", "secteur": "Retail", "type": "Stratégie et transformation", "jv": 9, "jr": 8.4, "tjm": 2100, "ca": 18900}, {"id": "M071", "mois": "Fév", "semestre": "S1", "client": "Carrefour Group", "secteur": "Retail", "type": "Stratégie & transformation", "jv": 30, "jr": 28.4, "tjm": 2100, "ca": 63000}, {"id": "M072", "mois": "Avr", "semestre": "S1", "client": "BNP Conseil", "secteur": "Banque & Assurance", "type": "Audit & diagnostic", "jv": 3, "jr": 4.0, "tjm": 2150, "ca": 6450}, {"id": "M073", "mois": "Sep", "semestre": "S2", "client": "SNCF", "secteur": "Transport & Logistique", "type": "Stratégie & transformation", "jv": 8, "jr": 11.0, "tjm": 2650, "ca": 21200}, {"id": "M074", "mois": "Mar", "semestre": "S1", "client": "Meridia Consulting", "secteur": "Tech & Digital", "type": "Coaching & formation", "jv": 3, "jr": 3.0, "tjm": 1400, "ca": 4200}, {"id": "M075", "mois": "Aoû", "semestre": "S2", "client": "EDF", "secteur": "Énergie", "type": "Change management", "jv": 26, "jr": 23.6, "tjm": 1850, "ca": 48100}, {"id": "M076", "mois": "Aoû", "semestre": "S2", "client": "SNCF", "secteur": "Transport & Logistique", "type": "Audit et diagnostic", "jv": 11, "jr": 12.7, "tjm": 1850, "ca": 20350}, {"id": "M077", "mois": "Mar", "semestre": "S1", "client": "BNP Conseil", "secteur": "Banque & Assurance", "type": "Change management", "jv": 30, "jr": 29.7, "tjm": 1550, "ca": 46500}, {"id": "M078", "mois": "Mar", "semestre": "S1", "client": "Meridia Consulting", "secteur": "Tech & Digital", "type": "Audit et diagnostic", "jv": 6, "jr": null, "tjm": 1850, "ca": 11100}, {"id": "M079", "mois": "Oct", "semestre": "S2", "client": "Capgemini", "secteur": "Tech & Digital", "type": "Conduite du changement", "jv": 31, "jr": 38.6, "tjm": 2000, "ca": 62000}, {"id": "M080", "mois": "Jul", "semestre": "S2", "client": "Capgemini", "secteur": "Tech & Digital", "type": "Audit et diagnostic", "jv": 10, "jr": 9.2, "tjm": 1750, "ca": 17500}, {"id": "M081", "mois": "Aoû", "semestre": "S2", "client": "Sanofi", "secteur": "Santé", "type": "Conduite du changement", "jv": 23, "jr": 22.1, "tjm": 1700, "ca": 39100}, {"id": "M082", "mois": "Mar", "semestre": "S1", "client": "Sanofi", "secteur": "Santé", "type": "Audit et diagnostic", "jv": 5, "jr": 4.9, "tjm": 1650, "ca": 8250}];
+
+// ── Lien Excel via data URI (fonctionne sans serveur) ─────────────────────────
+document.getElementById('xlsxLink').href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,UEsDBBQACAgIAFxHf1wAAAAAAAAAAAAAAAAaAAAAeGwvX3JlbHMvd29ya2Jvb2sueG1sLnJlbHOtUkFqwzAQvOcVYu+17KSEUiznEgq5pukDhLy2TGxJaDdt8vuqTWgcCKEHn8TMameGYcvVcejFJ0bqvFNQZDkIdMbXnWsVfOzenl5gVc3KLfaa0xeyXSCRdhwpsMzhVUoyFgdNmQ/o0qTxcdCcYGxl0GavW5TzPF/KONaA6kZTbGoFcVMXIHangP/R9k3TGVx7cxjQ8R0LyWkXk6COLbKCX3gmiyyJgbyfYT5lBuJTj3QNccaP7BdT2n/5uCeLyNcEf1QK9/M87OJ50i6sjli/c0zHNa5kTF/CzEp5c3LVN1BLBwi+0DoZ4AAAAKkCAABQSwMEFAAICAgAXEd/XAAAAAAAAAAAAAAAAA8AAAB4bC93b3JrYm9vay54bWyNU9tymzAQfe9XMHq3Ad9qe4wzLjaTzDRpJ06TZwGLUS0kRlrf0um/dxEmTad96AOgvejs2d3D4uZcSe8IxgqtIhb2A+aBynQu1C5i356S3pR5FrnKudQKInYBy26WHxYnbfap1nuP7isbsRKxnvu+zUqouO3rGhRFCm0qjmSanW9rAzy3JQBW0h8EwcSvuFCsRZib/8HQRSEyWOvsUIHCFsSA5EjsbSlqy5aLQkh4bhvyeF0/8Ipox1xmzF++0f5qvJRn+0OdUHbECi4tUKOlPn1Jv0OG1BGXknk5RwhnwahL+QNCI2VSGXI2jmcBJ/s73pgO8VYb8aoVcrnNjJYyYmgO12pEFEX2r8i2GdQTT23nPL8IletTxGhFl3fnkzu+iBxLWuBkOB11vlsQuxIjNg1nA+YhTx+bQUVsHNC1QhiLrohD4dTJEaheY1FD/ruO3M66r6fcQO+FbSZsvYeGLvnvcqrutIIUPgorUkmszVxQwNzlQ4faQVHLGe1AIBjKj/VBEY2w4WWguNc5QawI7Rp/W9DVXoNETkT7QRCEDS6c8bNF973KSWo6/yUpKVIDrYicnph3MCJiPz5OBpN4Ohn0Bqtw2AvDzbj3aTga95JNktD04nU8S36SthzqnJ645W/R0I/yCMX2Qvs9R2xzzkCuHCef0tq3o+Z3ulj+AlBLBwgYp4mGAAIAAHQDAABQSwMEFAAICAgAXEd/XAAAAAAAAAAAAAAAABMAAAB4bC90aGVtZS90aGVtZTEueG1szVfBctsgEL33KxjuCZIsObIndg5JPT10pjNN+gEIIYkGIQ3QpP77IrAlFDmu0zqd+oBhebxdHuxiX9/8rDl4olKxRqxgeBlAQAVpcibKFfz2sLlIIVAaixzzRtAV3FIFb9YfrvFSV7SmwCwXaolXsNK6XSKkiDFjddm0VJi5opE11mYoS5RL/Gxoa46iIJijGjMBd+vlKeubomCE3jXkR02FdiSScqxN6KpirYJA4NrE+MUCwUMXIFzvQ/3IabdOdQbC5T2x8fsrLDZ/DLsvJcvslkvwhPkKBvYD0foa9QCup7jCfna4HSB/jCa4sIgXV3nPFzm+KY5SSmjY81kAJsTsYuo7LtIw23N6INedcpMgCeIx3uOfTfCLLMuSxQg/G/DxBJ8G8xhHI3w84JNp/JmZmY/wyYCfT7W+WszjMd6CKs7E48ET7E+mhxQN/3QQnhp4uj/wAYW8m+PWC/3aParx90ZuDMAerrmkAuhtSwtMDO4W15lkGIKWaVJtcM341gQJAamwVFSbK9I5x0uKvVXORNQLE3rhrGbimGfOjOvzeR6cIV8QK0/tDxjn93rL6WdlA1MNZ/nGGO3Awnr528p0oWXsZ9zIX1RKPPTVjrZUoG1Ut6MjvKYiMKGdLfFSe+ysVD7hrAOeSjq7Oo00dIXlRNYwOcaKPBXMdQW4q+DhPHIugCKY07w/Xs04/UqJBtyevrattG3Wtc7LSOK/kFtVOKc7vcPTpEl/r4zHupidT3CfNj6D4sGfKY6mOcPFeASeTYhJlJjsxa0piSbZTbdujVMlSggwL82jTrTbVyuVvsOqcluzqbR/WsTAFyVxF/z5CGdpeB5C9FIAWhRGz1csw9DMOZKDs+cHo0ORZeXmPy2A8YkFMH5LqYr3pWqcTot3ydLo6A78LG2xrkDXmDvHJOHuqe7S7KHZ56Z7ELr8vHA1qEvSndEkaph63jqqf19NB5nTE8/ujYLO3knQ5ICeyRnkRNP8QqOfH2jyH2BvWf8CUEsHCDuh3wr0AgAAAg0AAFBLAwQUAAgICABcR39cAAAAAAAAAAAAAAAADQAAAHhsL3N0eWxlcy54bWztWtGOozYUfe9XIEbqU7uQkGFCm2S1ZZVqX6pVd1aqVPXBAZNYa2xqnN1kH/s9/ap+SX0xEEjs2Uxm1WYkiGaAe33uPT5cexw8s5e7nDofsSgJZ3N39MJ3HcwSnhK2nrvv75ffT12nlIiliHKG5+4el+7LxTezUu4pfrfBWDoqAivn7kbK4gfPK5MNzlH5gheYKU/GRY6kuhVrrywERmkJoJx6Y98PvRwR5i5mbJsvc1k6Cd8yOXeD1uTo05tUcQsnrqPDxTxVVH7GDAtEXc/Y+Lbf2Fc9MzcM+w1vvru58b/9c8vlj84/f/2trwDq1SQXs4yzA9c7VxsWs/Kz8xFRFXIEzRNOuXCkEkMFrSwM5Vi3iBElK0HAmKGc0L02jyvcBolSqapDVYl1+KMkfj/kK0G0FN2A/pXBV9ohxRaDrx9NCybWq7m7rI9zk3xBM0va6CSrXx1fKSs5N2tUHU/OWp2gOgmlvZEEhsWsQFJiwZbqxqmv7/eFqk2mxrUOU7X7Quu1QPvR+PZ8QMkpSYHFOu52ehSPX0+qDq36Dt8PAjUmIX4nZputOqlerrhI1azV9HPkNiYnJWjNGaLvi7mbIVpitzW95p9YY1zMKM6kSiPIegNnyQtgw6XkubpoMEBER24vVPoEU/oOpsDfspbD2FdBd9nplMWqGzWzAvf6Ukeqb1BR0P2SQ5CqXLThp6pJz/SKkjXL8VHDt4JLnMhqBq/MixlqGjobLshnFRrKZV3PmDDhS5KASffXdSTeyV+5RDqK4vRJoOJeGVsRCUurxMpXbgRhH+75krRuJVPR0nAoTz7gtCG5IamCdlp6u+xIKf+g0+hSnWqex0J1zV2lmjJ4PmTGAxkLmYvH1kBmIDOQGcgMZC4hMwmu6S/lZHRVbCZXxWZ8TWyi/5mM112+68V8Zx0/vXQZv8tOmXf5PJH6c1vT92SbHGQbnyHbU78GPaxZogxYdCVrLNck2SMr7euNkedXaLfD+LxEtnCQ7Ymy3Q5j9ALVwkG1C2a2QTW7al69huu8mW3Xc6HbsTrwjn3u/gI7PrQj3GpLqCRM33mngJjnOWraj257gMAKcH73/2hBYQ8UGkFbITBL9i3mroeZPITp5Zr2cHcm3FssYNXTQqIeRL/hP4i5mKW7rLetkILuZ778P3nH3+yzmN/xV6EfEz+zxf+PEx+2ci5JDL/LenNInWGM7HAa17cqkiXkseeweXbqsWF8H37MHvDZ8tgY2DBgN3um1v74/tTqAZ85mg0ztWLAbvbEPnxsecwYqARzT6Oo2eIyKRrHRgaxTbcw9H1bNBs3QNjyQKbHaW1/2vYKebgObM/0oQqx9dReibae2rUGj1k3OPTIP33atjzaZ85jqx3tM3mgpsyYIICnauNmG8F2TxTZPFCL5hoNQ5s6zYx5+nxsoyQIosjsAYyZQRDYPDAa7R4bA+Bg8hz2tb2j+dtr5nXv8L8zi38BUEsHCM+RZqtRBAAAgCMAAFBLAwQUAAgICABcR39cAAAAAAAAAAAAAAAAIwAAAHhsL3dvcmtzaGVldHMvX3JlbHMvc2hlZXQxLnhtbC5yZWxzjY/LCsIwEEX3fkWYvZnWhYg07UaEbqV+QEynabF5kETRvzegCwsuXM59nOFWzcPM7E4hTs4KKHkBjKxy/WS1gHN3XO+gqVfViWaZciSOk48sd2wUMKbk94hRjWRk5M6Tzc7ggpEpn0Gjl+oqNeGmKLYYvhlQL5is7QWEti+BdU9P/7DdMEyKDk7dDNn04wUmeZkpA2XQlARw/lY+RskzEDCPw8W6+gVQSwcIWrn6VqcAAAAUAQAAUEsDBBQACAgIAFxHf1wAAAAAAAAAAAAAAAAYAAAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1svZ1dc9s6lkXf51eo/N62CBIklXLc1XY+7Fvpya3J7blV86ZYdKyKLGooOl+/vklJtqWzNmPcqQxeEpvaBihuHgBcOABP//7tbjH6UjXreb18eZQcj49G1fK6ns2Xn14e/euPN38rj0brdrqcTRf1snp59L1aH/397D9Ov9bN5/VtVbWjroDl+uXRbduuXpycrK9vq7vp+rheVcvuk5u6uZu23a/Np5P1qqmms80f3S1O3Hicn9xN58ujbQkvmpAy6pub+XX1qr6+v6uW7baQplpM2+7017fz1fqhtG+zoPJmzfRr91UfzmfvFF9tP3ksL8lQ3t38uqnX9U17fF3f7U6N33JyMjn4nt8a938rKfHdV/0y751yD4XdXYd8y7tp8/l+9beu7FV3pT7OF/P2++YLH52dbsr/vRndzBdt1fyznnUm30wX66r7bDX9VH2o2n+tNp+3f9S/dwcePj45Oz3Z/fHZ6Wze+dGf2aipbl4e/SN58VuZ9ZKN4r/n1df13s+j9W399U13gveL6fqhvM3Bt8189m6+rLqjbXO/O/hf9deLenHZXYzuPt3/4H+q7qo9HGjmn267U3xX3bSPRbbTjx+qRXXdVrP9v3t/3y66Sj58v/tYLx4LmFU30/tF259CV13dPBz/0p3xy6Nlfz0XXZH1qq/iolos+u95NLrutVdd+Xl2NPpR13cfrqeL7iol4/He7/+5+XN7tL+e76bf6/vNZdl92ofWx7r+3B/qyx1vnFhWo28fVp1z/YHR992Pzp5QejSaXrfzL13Rfbh+rNu2vus/34Rx27vX1D+q5cabzaXpTVttxLuSHkp4+opPv2/PZ7T+353Nqpj9Ov9aSSePd8j+zw93zpvNHd3dijujOpP+nM/a25dH5XFeTPKy8I8mdrfMZdXfEN017Y7+6G6Uh993t0a9vQfeVV+qRafenMz+sa707aU/Oaj87LTze735t3d+MV2t+3trV+j1/br76ruz2t49t/PZrFrKajd13k2/defY/T9fbv5ft9/7u6e/D7bFJJtL82vrc7v6nKiv+PXVpbvqUlHd5NdXl+2qy0R1Lvv19fldfV7VN/719eW7+nJVX/nr6yt29RXq7nS/vr5yV1+p6kt/fX2TXX2TSNGXjB/Cfaxq9JumcNvMbIci03Z6dtrUX0fNponY1rttkR6r6ps2lxz3baA5ia38ofnbnidODN+u+9J9dX2jvd7U2v3tujv65Wx8evKlP8Gd4vxBcbI7cGEPvLIHXtsDb+yBt/bApT1wZQ/8tnfgpLtYj1fM/eSKJc9driEjB6+X25yF27teibleVLhDxQUV6aHiFRXZoeI1Ff5Q8YaK/FDxloriUHFJRXmouKJicqj4TVyxp1vswMk0qpPp5rzG++dlrRQS66WQWDOFxLopJNZOIbF+biXpRrLc3nnGrktK0m50ZTzdirL9cjJvmoXftiK/J8rLfDzgbBbV2YyXytzY50JiLtWFkFhnhcTc/a8pceZKvhEScyO+zWibMfZZxdVWkT81qBkczMZ+wEAf1UDPK2Li7lxIzBe+EBITd6+ExMTdayEx8fJGSMz99tbDHtvYXAqJOZcrz8Acj21getjqDlQHvuZRfc15oUzUnQuJCakLShCYohTrq5BYXylJzcV+m9M0I7kUEndsu9E8xNmczo4HnS2iOlvwUtnOVEhsZ0oJIlaUYsx/LUqxzopSrLMFbbOdqZDkxybyrwo4m5ToTAs4m6bpkLNlVGdLXirjybmQmGi7oAQxK0oxtr0WpdhhkijFtsUlbDP1XFIxObbdaRniawlfkyQZ8nUS1dcJL5Rti4XE+koJfBWl2EESJZkdJAmJHSRNnh0kUcGWeEJfU/g6+QtDp54CRPR1Ax3MlbKDJ6WxoyehgbVCg5hV5digVedj3d1pDswz9gpJcmzutaud6MBgh652pzroa7OhwE1+Bm3+HxxOeLVsk6w0NnaFBt2t0NBhauiwqMu2yzvNvn3eOiwkx3aUvBMdDKY8HU7YNh/IDi2OS5kSR/tya7HQFNZiahjEopzSWiw0toUWGlrsGMSWOSlNBkaxU2VDAboz2ZFSZOWgyXEBVEKkk02sydTgeUhoaDI1tlN7rTSJNVlonDVZQKaJNVloPMZYCUmUGGQlRFGFSwa747gsKiHd8ak1mRo8GgkNG2tRF0wWGpgszgeRTOBkR9FC4vF4tBMdWJzTYrKqyWQwjOPCqoT4x6M7pgZDaaFhGIty7GBaaNhWi3LgMIGUHU8LieOAS1ArR4eJrfJiMIbjYquEIMh767CARXA4gFypujDgEhrEsNCgoSaasqTkUmkw4CK9SiZ0mPjKj4vBII7LrxISIW/nDISGzXQAwlLlIIipYRAHUKxEMCr0xUJTHDtrchDISgTJ8sN9cVyUlRAOecs8hIaj6gCapeqCydTkMFlo8Gj8PNESEtEXC6Yl+mJCrZ/0xXGhVkJMlAN+CCCFMKaGYSw0dpJBaSyLVucMh0muMM8gNKSWicBbBS0m3+pVAx67uIDLERbldkQtNABcQoMoVnUhE0NokIshNMjGIL2y+ON5yZUj3mJX7Ei3ssHBlotLtxxJUW57YqWx0/dCgxAWGtAtoQHdUnXZ4bQjusJgS2kmINSOfCuZAH048q1sMogwXeQsKrKi3KIPoUE7LTQ0OYBvKY3tiZXGttOO7MpO8wvJGM9MjnTrYN5oZzHp1vDskosLtxxBUWEzC4UGYy2hYSstNHasJTRIxFHnDIcFuLIOU5IdJ9ZhkWQlHBZZVoPzwi4u2XKkRIUdawkN8qyUBg4L+mXHWkpjx1pCA+7hiK1s+til0uTHmfWYbMtxqsmRbaXFcEMdF245gqICg62AXCylQUNNDQdbQoPeWAA5iz6cyLay6R1Kk7M3Jt4S8MMRb3XPxYMmx+VbjqyosARTaBjJAXxLaNgbCw3aaqFBW012hRE1JRkmFB35lnCYeOsnY+q4dMuRFBUWYAoNZoyFhlEsSBo6Y2oAPlRdaKpJrmzLc6k0JQdcpFsi59mRbvk8HTQ5Lt1yJEWFnTMWGmS0Kw2iWNAtO9OkNJZSCw3YhyO6QncsJJgxdipji72xSNlyg3ntLi7eckRFBZ6NBXKyM8ZCQ4sFlkJvLDTojcX5II5FYlZmPRYaB77lyLecMJl8Ky/ckMlpXL6VkhUVllILDWabhIZLU0Q5FoCocrA4RfA2G8cp4ZV9NlYSPDmlJFxJwuUpRFzJ4DxEGhdxpcRFhaUfQoNBtdLY7lho6HAA4lJ12TBOia/sSqdLpfGYbEpFCpdYgkTElWaDj8dpXMSVEheVFoAIDcZcQkOTRZoXlpgJDUwOSOFKRXqW5ZhKk+LxOBUpXJ4mixSuYQaSRl5DSGJUYhEhNYDVQkOTqcHSB1WOZSCqHDttnIqlhHbQpTRc/pCKFK4cHXJKzpWlwx1yXNCVEhqVFnQJDUZdQsMOWdQFkwNSuISGHbLIz7IePyu5SkUCFyFXSsiVDy5dSuMyrpS8qLT4Q2gwGSE0DOKABC6hAf5Q5aClVvzKGqw4GLtjwbgKeixWHv5kVB2XcaXkRaVFIELD9d4BjEtogECEBghEaGiyWF5oEYjSJGypRRYXUwNSsQjRDXKuNC7nSsmMSotAhIYtNTU0WZRjpySUBt2xYGFoqUWGll38IjUcc4ksrpSRTM6V+EEIksblXCmZUWkhiNBwzEUNm2uRDWZptdIgkgWbg8mEWHx6EpocMDMVpIsJAilJl8uHTY5LulJSoxIQJGB9otAwkqlByq3SYMwlNHbeKSXFsjfLpdI4Ntcik0s8PQnSNbwbQBaXdGWkRqXlIELDnToCSJfQwGSlsSYLDQbWGTGWba2VBKQrI+liGGcCdA2ucMrigq6M0GhiGYjQoKkWGjTVSmP7Y6Wx/bHQYNCVCYhls6qFxj5CX2UCc3GxcSYyubJ8aMiVxcVcGZHRxBIQoWEMB6xUFBqwTFWOxVyqHEtAMpHJZRtqoZmgM96J9vfdEWlbxXCbHJdoZaRDEws7hAZDaKGhnwGLEpUGbXJA3lZGWoXnJKXh7liZWpTIZplEy6WDWT1Z5A2ySIcmNqtHaDC6EhqaHJC6pTRol6lBCnUWsE9WwEZZgmiN2SqLtK3BCaYsLtHKSIcmlmgpDfwNIFpCw03QRDnYBS2AaGWCVtlHJKUhls6CiFYmiFY6PLiKS7Qy0qGJhR1Cw5Y6gGgJDUfPAasShYZB/HzWlpAwaysTPEuEsViV6AbDOC7OyoiGJtjIUCAmO0+sNAhjgbwQxqIchHEAzsqIqtBMi6wtDq0EzOJ6tYwwK5sMOhyXZWXkQhOLOYSGMRyQs6XKQUcsNOiIA3K2MnIqPAE/K7nKBMcirMwUxxpso+NirIxIaALCIba2QkccsB5RaDB1KDRsowVWQ0cs1iPaqSWlEa20SNji9GFGjJX6waklHxdjeYGf7Dc4FyJuWCo02LFU8CdLpJXGttNCg2cmT0jFXUuFpgTJ8iRZ4pnJC5Q1GRxu+bgsy4skqbElHUpkZxCVxrbVQoMZRKHBDKLQcGtaAapsY600YyRferUwEf2xFzjLDS4g93Fxlhf4aIy9hwNWJgoNY5kauixWSsJlURdiWbAqazIlIpLFykTm83iBuLJB+uHjIi4v0NTY4g8lssxSaRDJAVlbQsM9pkUWmX1y8oJfWY8p4epTLwgX1yZ6Eq7h1ac+LuDyAkyNLQERIsw8CA3DWORaoUsWGoRxwOJET3xlAYiQpBh2ebU0kU212HZrEFT7uIzLC+40thk9QsSWOgByqXIQxaIcRHHA0kQfALmUxoNU+yDI5f8S5PJxIZcXcGpsKZcU2YXkQkSbRZIYbA7AXEoDmwXDshNMSsOl5F6ALmIQT9CVD6dg+rikywv6NLYgRIgAQlRB6JIForLZ8kpjpxFVXeiSRVYWglloUhBrL2AXswE8YddPknp8XNrlBaUaWxwiRJh3UgXBZaGBywEbygsNB9dkWTCZEuGxAF7M6fEEXvkwC4kLvLzIt7Lz5udCRBYSQLyEhoEcsERR1YWBl1h+iOZaEC+7XYAXvEv0yeRdPht+iUtc3pUL3oVXZwkRduBSBeFNLoKJ4VUuQoN3uVCDwXUuWJadelKalK9zUbwLgZyTd7liMJc6j8u7coGpLMs6FyK6HMC7hAbLIlRd9hFKlWMze3KRvGXXNimNp8sifUu8tUetUhyO5bi8Kxe8y7pzrkT2KUpp4LLQwGXBsuCyKMcOvHLCLDuMuFQaO7jOBe8i08zFIsVycBo5j8u7coGp7FDoXIj44q0A3qXKQXsdwLuEBrwrf34vLiFxeE7OBe8iDMnJu9Lhxjou78oF77Jd17kQYdilNHbYJTRI21Ma+5QsNOySCbMw7BIaDLtywbu4aUAuXomYDjfVcYFXLoCXbfbOhQjAS2joccA6RaFhhyzKQYdMmGXvg0ulyTABlQftxZUTeP3kfRF55FckCpaFt5cKEYddIa9JDFioKDSYgBIaPEDlZFnskIUmw2rUPOxlieRdxfDbEvO4vCsX6Mi2WedCxC45gHcJDR6TlcY+JgsNqGYuUrvQXssduTDwEryLW4DkIrkrHdypOo/Lu3KBl+yA91yIkP4jNGyxRWWIZVEOYlmUg4GX2E3emiz2pOcDlFqoSI/FhvPDA6+4vCsXvMte0nMlwvyEENHjAOClNIjkgBSvPCDFS2kyTCfnKsWLLosUr+H5iSIu8ioEqbIU+FyKjMtKY9trocEslNBgfC006JUL4izsvKY0CWaUCyIvMcIuiLx8Mjg/UcRFXoXK3rLIS4iQNSA0fJGxQFVwOWC9ojpp214XAXvPC01KsFmIFC8m8hUixSsfnFIu4iKvQtEsi7yUCC4HIC+lsb2y0KBXVuXA5edTvISkxB4RhdiXi+k/hUjxKgfT+Iq4yKsQpMpG4LkQ8Y3kARtzqcrgsSgHHgsN2muBvOz4WmiccJnQS7lM6JUPE5EiLvUqBPWysPFciLDOTWjosqBVdgmUOiE79lLlwOXn1zEKCRwOYl6F2JkrGxpdF3GRVyGQl+24zqXIGiw0aKpFbhbCmBrAEKFhGBNn2d3nhcROsl4V5F2OmT+FSPBKBhMGiri8q1B7blneJUQccwXkdwkNljEqDUbW4nxsTkghWJa1+FnJVSFyu/ia40LsPT9scFzUVQhC5SzqEiK8CUYVhBgOQF1Kg0Y6AHUVAmNhUK02qMf8UxH0asVCoK5yMOG6iIu6CrWxvEVdQkSXA1K7hIYtdcC7FYUGa6AKseOWTapXGm7YVKj95+myWM04HnzFQBGXdhVqNy1Lu4SIjXUA7BIaDrjECSGWA7blKgiyOKwWGWATuhy0LVdB2NXv6DPgchkXdpWKUVnYJURwWWjgstCgS1Ya2yULDWK5JMiyDfZOUjzu1nNVkmuJsC3JtZLh1TBlXK5Vqgwsy7WECLNNsiBrKDWgl0JDQwNSuUrBrGzjrDTc1KcMSuUqybV+spteGZdrlQpHWa4lRJg5lgVZl8Xu9nBZLG+Ey9QwbAO24hKaCSaOS5HLxR1uS7U913DbHBdslSoFy4ItIcI4SxZkTRaAzI6zVF12nKXKQSgLaGWfl5SGuyaWIpuLGdalyOaaDDfYccFWqfbVsmBLiNgDB4AtoaHLAcsXhYah/PyW80LCKcVSbNFF8FESbYmkzJP1bVW1r6bt9Oz0rmo+VRfVYrHuzLlf9uYe7R0dNdVN/5bxF78l/QDh5El+drpq5sv2/aqd18v16LaazubLT+tH7z8189m7znxx5EPVVdM29/3dVDfzH/WynS4uqmVbNU93xuhL1bTza37QncZq+qn657T5NO8qXlQ3XWnj4575NNu7b/tLW6/6LzP6WLfdnbn5sT/JqukFPknKbrTi0ty5cb9fzk1dt/qjXX3dSd+vRqvpqmo+zH9UL4/6AW13et1PXRB1BczbP+o/57P2dlPV5teHcOh+74t432xqn9Vfl3/cVsv33TfsYqSZd19w2l/Fl0erummb6bztznoxvf78j+Xsz9t5Wz1ek1kzvXkKr+vOh4v67q77++4qL+vlwQV9tZr3b3IaP13JpyPX9WreO7MxdXtV3mwuwGg2v7nprvayfTNv1k9VPR5+P5u9/vIU92en9Wx2uSmguzv2fu5+3Ja4Pfz4835lZ6ft9OOi+n3atOu9n0fNi3nndnM1295z+6KTr3XzeXP7nv0bUEsHCDoFLv0kFQAA6qkAAFBLAwQUAAgICABcR39cAAAAAAAAAAAAAAAAFAAAAHhsL3NoYXJlZFN0cmluZ3MueG1snZfPbttGEMbvfYoFD0ELNBHFv0oiKZAlu3UQyUbpPsCGHFNbULvM7lJoihyC3nLvqadeBeQNcuSb+Eky+mMgh6L4VEAHUZ5d7sxvvm/W41e/bxqxJeuU0ZNg+CwMBOnSVErXk+DXu6uno0A4L3UlG6NpErwnF7yafjd2zgteqt0kWHvfvhgMXLmmjXTPTEua/3Jv7EZ6frT1wLWWZOXWRH7TDKIwzAYbqXQgStNpPwnSMA5Ep9W7jubHX4ZxFkzHTk3Hh9e8cK0s+e28jyO7pWA6azxJcSut13x48fDxL3ExKy7Fgj83q1X/6bIQy+uiuL5ZFUJ8EGKmdb8jsTo8jCKxUW6fszs8P/z9j3ij3lLT9DsnttIq+bYh9yN/bajj/TdSv+uk9nR81bbfWXWvyAq55V+FN50nIWvb72rpedvxwE/Hg/35/yOH64VYHk8BhS+NclBgQRty3hIUPG8UaQ/uW3quBhR7974lUdFjmaE1r82+1FvSVYclelzARZeNckwOO9nrpfj+4c/Pg99+wAo0e6R0WIYtWobhEKxpi8VFUNisaZTUf4grK3WJNcDFvrVJPJGb9qWYOdfhSwtvpeeWVySIRcAL3VH2cEuHIZbXot+VGC1pLd1zX4ifrOmw2v5CXqoGCr16TO9Ur9LIcs1eiWYbY33dYeUrsB6b2ZIaY5fKe4mleb2XoLfq7DY4VuX/dUICBd6UmFnNDeeg2JWrTpRrqWs2RdDn+Cwp1g39bgsFHnqRxJKsqpRED5FBgSuDneFidSu4KI7AVp91lfInoHzoWhvnFSZCPnuOdY7U5l6hodxjGBZZqkb5b3VakVO1FtUT2Rr3UnriqWexecHJjEDVYoXlDZ9jG0pUO8MQQ2r6L1jg7dOfb9F3g4POtFaKwrMEMAHcUbk+0VuoWqHWNT9ofX9hk2dJfogNIg7EPJwDMUM7mcJBm13j8WEyxEyKAzEjKVbzK4zM3t5bYx/d4Y2pFXsD3yJAZz7OzNPqc+fEELMWDsRke7nAsu4/8X8aNTgS/8WCzjSdIeYRS4ndx5dhhHkEB4K3isN84Hvf2cMhQqUWoVKLQKmFEaqZCNMMB6LtGGHtyIEg+TBGicYYUQ7EyMxly96qNDa5eVuUY4xyjFGOMcoxRjnGKMcY5ZigHBOUY4IqLMHIzLaoyyQowQQlmKAEE5RgghJMUIIpSjBFCaYowRTVVgqSkaiqU5RgihJMUYIpSjBFCWYowQwlmKEEM5RghmorQ8lkKJkMJZOhZDKUTI6SyVEyOUomR8nkKJkcJZOjZHKUTI6SyVEyI5TMCCUz+obMwDk//QpQSwcIciprx+ADAACgGAAAUEsDBBQACAgIAFxHf1wAAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlMS54bWx1ks9OAjEQxu8+RdOTHqQrIiLZXUIwJJLgQfAB6u7A1vTPptMVufo2JL4Fb+KTUJAK6Hqcmd988820ce9dSfIGFoXRCb1qRJSAzkwu9Dyhz9PhZYcSdFznXBoNCV0C0l56Fjv+IoH4Zo0JLZwru4xhVoDi2DAlaF+ZGau486GdMywt8BwLAKcka0ZRmykuNCUi91Mp0Vx5cTcWuDWClOQCS8mXj7/zFmYJ7Te7o06LksJrgn0yi4GptNsJOeO4xEMqOkpNCrPQ21Qa88qZoZAO7IliGrNDJf1ecmBkpTSSbD9j235UON3g4Z7svVL2F2sGbGwE1gHXAZiAAnQW6qBWgAZSgHZ1yM1BJ3NQ2TqmHZjpsgSSA1H/G78N7MhUFv1/0XlVu0DnFLTrFZcC16ta+O7HwWhMzr8+PtnrRR3nTx427ofz7vgdzY5fKYTpBlBLBwj2lPcdTwEAANkCAABQSwMEFAAICAgAXEd/XAAAAAAAAAAAAAAAAAsAAABfcmVscy8ucmVsc62SwU7DMAyG73uKKvc13UAIoaa7TEi7ITQewCRuG7WJo8SD8vZEExIMjbLDjnF+f/5ipd5MbizeMCZLXolVWYkCvSZjfafEy/5xeS82zaJ+xhE4R1JvQypyj09K9MzhQcqke3SQSgro801L0QHnY+xkAD1Ah3JdVXcy/mSI5oRZ7IwScWdWoth/BLyETW1rNW5JHxx6PjPiVyKTIXbISkyjfKc4vBINZYYKed5lfbnL3++UDhkMMEhNEZch5u7IFtO3jiH9lMvpmJgTurnmcnBi9AbNvBKEMGd0e00jfUhM7p8VHTNfSotanvzL5hNQSwcIhZo0mu4AAADOAgAAUEsDBBQACAgIAFxHf1wAAAAAAAAAAAAAAAARAAAAZG9jUHJvcHMvY29yZS54bWydUstugzAQvPcrkO9gCGoUISBSW+XUSJWSqFVvrr0hbsFYthPC39c2gb5yquTD7ux49pkvz00dnEBp3ooCJVGMAhC0ZVxUBdptV+ECBdoQwUjdCihQDxoty5ucyoy2Cp5UK0EZDjqwQkJnVBboYIzMMNb0AA3RkWUIG9y3qiHGuqrCktAPUgGexfEcN2AII4ZgJxjKSRFdJBmdJOVR1V6AUQw1NCCMxkmU4C+uAdXoqx985Buz4aaXcJU6Bif2WfOJ2HVd1KWeautP8Mv6ceNbDblwo6KAyvxSSEYVEAMssALZkG6MPKf3D9sVKmfxbB7GaZgm23iR3dqXvub4138nONitKt1AZX+uHWsCHYGBpopLY3dZ+uAPwPo1EdXRDr4EEe42njJBbqU10WZtl7/nwO56q3EFGytrLti/WxsFfGYFJ+5usIx90sl1Vevj2ztQM7Q0OdY23NQwwKP55y7LT1BLBwiCeB5vYQEAAOMCAABQSwMEFAAICAgAXEd/XAAAAAAAAAAAAAAAABAAAABkb2NQcm9wcy9hcHAueG1snZDBbsIwDIbve4oq4tomRB1DKA3aNO2EtB06tFuVJS5kapOocVF5+wXQgPN8sn9bn+1frKe+yw4wROtdReYFIxk47Y11u4p81m/5kmQRlTOq8w4qcoRI1vJBfAw+wIAWYpYILlZkjxhWlEa9h17FIrVd6rR+6BWmcthR37ZWw6vXYw8OKWdsQWFCcAZMHq5AciGuDvhfqPH6dF/c1seQeFLU0IdOIUhBb2ntUXW17UGyJF8L8RxCZ7XC5Ijc2O8B3s8rKC8LXjwVfLaxbpyar+WiWZTZ3USTfvgBjbTkbPYy2s7kXNB73Im9vZgt548FS3Ee+NMEvfkqfwFQSwcIXpYBj/sAAACcAQAAUEsDBBQACAgIAFxHf1wAAAAAAAAAAAAAAAATAAAAZG9jUHJvcHMvY3VzdG9tLnhtbJ3OsQrCMBSF4d2nCNnbVAeR0rSLODtU95DetgFzb8hNi317I4LujocfPk7TPf1DrBDZEWq5LyspAC0NDictb/2lOEnByeBgHoSg5QYsu3bXXCMFiMkBiywgazmnFGql2M7gDZc5Yy4jRW9SnnFSNI7Owpns4gGTOlTVUdmFE/kifDn58eo1/UsOZN/v+N5vIXtto35n2xdQSwcI4dYAgJcAAADxAAAAUEsDBBQACAgIAFxHf1wAAAAAAAAAAAAAAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbL2VyW7CMBRF93xFlG2VGLqoqirAosOyRSpdV8Z5SVziQbah8Pd9dihFLZAiIjaxPNx73mA52Xgl6mgJxnIlh/Eg7ccRSKZyLsth/DZ9Sm7j8aiXTdcabIRnpR3GlXP6jhDLKhDUpkqDxJ1CGUEdTk1JNGVzWgK57vdvCFPSgXSJ8x7xKHuAgi5qFz2ucLnhojyO7ptzHjWMqdY1Z9ThNvG7ZK/OQG2PCJcy/xVdsoksRWU4Yyuu7dVhgpblLwAXPjO/vl/xoWG/JGyg5gXLbXgO0YQa90wFHiCrmrz7ZMinMvOZUvMUQ0o7Tu8AeBd5Gk0VBWeQK7YQKEmtNkBzWwE4DD6MqaBctvAdXiNovoOzYwg2LUDr1jXYrtMNpv8odRDYTbvDZHDhZm8i+GF3WIatf1sPKmogf3UGH5rOW7Hr3Xb56Azb1gxd1yKYHuM3d+ASnccIJ0Zpi4+xgdPT/OZ5daLRCIzjx2/7lojWZ9cV/POaQ34qmy2sU+JsfGPzF97LSPgxjr4AUEsHCAPnlHeIAQAARwcAAFBLAQIUABQACAgIAFxHf1y+0DoZ4AAAAKkCAAAaAAAAAAAAAAAAAAAAAAAAAAB4bC9fcmVscy93b3JrYm9vay54bWwucmVsc1BLAQIUABQACAgIAFxHf1wYp4mGAAIAAHQDAAAPAAAAAAAAAAAAAAAAACgBAAB4bC93b3JrYm9vay54bWxQSwECFAAUAAgICABcR39cO6HfCvQCAAACDQAAEwAAAAAAAAAAAAAAAABlAwAAeGwvdGhlbWUvdGhlbWUxLnhtbFBLAQIUABQACAgIAFxHf1zPkWarUQQAAIAjAAANAAAAAAAAAAAAAAAAAJoGAAB4bC9zdHlsZXMueG1sUEsBAhQAFAAICAgAXEd/XFq5+lanAAAAFAEAACMAAAAAAAAAAAAAAAAAJgsAAHhsL3dvcmtzaGVldHMvX3JlbHMvc2hlZXQxLnhtbC5yZWxzUEsBAhQAFAAICAgAXEd/XDoFLv0kFQAA6qkAABgAAAAAAAAAAAAAAAAAHgwAAHhsL3dvcmtzaGVldHMvc2hlZXQxLnhtbFBLAQIUABQACAgIAFxHf1xyKmvH4AMAAKAYAAAUAAAAAAAAAAAAAAAAAIghAAB4bC9zaGFyZWRTdHJpbmdzLnhtbFBLAQIUABQACAgIAFxHf1z2lPcdTwEAANkCAAAUAAAAAAAAAAAAAAAAAKolAAB4bC90YWJsZXMvdGFibGUxLnhtbFBLAQIUABQACAgIAFxHf1yFmjSa7gAAAM4CAAALAAAAAAAAAAAAAAAAADsnAABfcmVscy8ucmVsc1BLAQIUABQACAgIAFxHf1yCeB5vYQEAAOMCAAARAAAAAAAAAAAAAAAAAGIoAABkb2NQcm9wcy9jb3JlLnhtbFBLAQIUABQACAgIAFxHf1xelgGP+wAAAJwBAAAQAAAAAAAAAAAAAAAAAAIqAABkb2NQcm9wcy9hcHAueG1sUEsBAhQAFAAICAgAXEd/XOHWAICXAAAA8QAAABMAAAAAAAAAAAAAAAAAOysAAGRvY1Byb3BzL2N1c3RvbS54bWxQSwECFAAUAAgICABcR39cA+eUd4gBAABHBwAAEwAAAAAAAAAAAAAAAAATLAAAW0NvbnRlbnRfVHlwZXNdLnhtbFBLBQYAAAAADQANAFQDAADcLQAAAAA=';
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  const map = { brief:0, donnees:1, livrable:2 };
+  document.querySelectorAll('.tab-btn')[map[id]].classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── Timer ─────────────────────────────────────────────────────────────────────
+let timerSeconds = 35 * 60, timerInterval = null, timerRunning = false;
+
+function formatTime(s) {
+  return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+}
+function updateTimerDisplay() {
+  const el = document.getElementById('timerDisplay');
+  el.textContent = formatTime(timerSeconds);
+  el.className = 'timer-display' + (timerSeconds <= 300 ? ' danger' : timerSeconds <= 600 ? ' warning' : '');
+}
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval); timerRunning = false;
+    document.getElementById('timerBtn').textContent = '▶ Reprendre';
+  } else {
+    if (timerSeconds <= 0) return;
+    timerRunning = true;
+    document.getElementById('timerBtn').textContent = '⏸ Pause';
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      updateTimerDisplay();
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval); timerRunning = false;
+        document.getElementById('timerBtn').textContent = 'Terminé';
+        document.title = '⏰ Temps écoulé — Altea Partners';
+      }
+    }, 1000);
+  }
+}
+function resetTimer() {
+  clearInterval(timerInterval); timerRunning = false; timerSeconds = 35*60;
+  document.getElementById('timerBtn').textContent = '▶ Start';
+  updateTimerDisplay();
+  document.title = 'Altea Partners — Exercice Analyse';
+}
+
+// ── Table ─────────────────────────────────────────────────────────────────────
+let sortCol = -1, sortAsc = true, filteredRows = [...MISSIONS];
+
+function typeBadge(t) {
+  const l = t.toLowerCase();
+  const cls = l.includes('audit') ? 'b-audit' : l.includes('strat') ? 'b-strat' :
+              (l.includes('conduite')||l.includes('change')) ? 'b-cond' :
+              l.includes('facilit') ? 'b-facil' :
+              (l.includes('formation')||l.includes('coaching')) ? 'b-form' : 'b-other';
+  return `<span class="type-badge ${cls}">${t}</span>`;
+}
+function fmt(n, d=0) {
+  if (n == null) return '<span class="missing">n.d.</span>';
+  return new Intl.NumberFormat('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+}
+function renderTable() {
+  document.getElementById('tableBody').innerHTML = filteredRows.map(m => `<tr>
+    <td class="mono">${m.id}</td><td>${m.mois}</td><td class="mono">${m.semestre}</td>
+    <td>${m.client}</td><td>${m.secteur}</td><td>${typeBadge(m.type)}</td>
+    <td class="right mono">${fmt(m.jv,1)}</td>
+    <td class="right mono">${fmt(m.jr,1)}</td>
+    <td class="right mono">${m.tjm!=null?fmt(m.tjm)+' €':'<span class="missing">n.d.</span>'}</td>
+    <td class="right mono">${fmt(m.ca)} €</td>
+  </tr>`).join('');
+  document.getElementById('rowCount').textContent = filteredRows.length + ' / ' + MISSIONS.length + ' lignes';
+}
+function filterTable() {
+  const txt = document.getElementById('filterText').value.toLowerCase();
+  const typ = document.getElementById('filterType').value.toLowerCase();
+  const sem = document.getElementById('filterSem').value;
+  filteredRows = MISSIONS.filter(m => {
+    const mTxt = !txt || Object.values(m).some(v => v!=null && String(v).toLowerCase().includes(txt));
+    const mTyp = !typ || m.type.toLowerCase() === typ;
+    const mSem = !sem || m.semestre === sem;
+    return mTxt && mTyp && mSem;
+  });
+  if (sortCol >= 0) doSort(); else renderTable();
+}
+function clearFilters() {
+  document.getElementById('filterText').value = '';
+  document.getElementById('filterType').value = '';
+  document.getElementById('filterSem').value = '';
+  filteredRows = [...MISSIONS]; renderTable();
+}
+const COLS = ['id','mois','semestre','client','secteur','type','jv','jr','tjm','ca'];
+function sortTable(col) {
+  sortAsc = sortCol === col ? !sortAsc : true; sortCol = col; doSort();
+}
+function doSort() {
+  const key = COLS[sortCol];
+  filteredRows.sort((a,b) => {
+    let av=a[key], bv=b[key];
+    if(av==null) av=sortAsc?Infinity:-Infinity;
+    if(bv==null) bv=sortAsc?Infinity:-Infinity;
+    if(typeof av==='string') return sortAsc?av.localeCompare(bv,'fr'):bv.localeCompare(av,'fr');
+    return sortAsc?av-bv:bv-av;
+  });
+  renderTable();
+}
+
+// ── Upload ────────────────────────────────────────────────────────────────────
+function handleFileSelect(e) { processFile(e.target.files[0]); }
+function handleDragOver(e)   { e.preventDefault(); document.getElementById('uploadZone').classList.add('dragover'); }
+function handleDragLeave()   { document.getElementById('uploadZone').classList.remove('dragover'); }
+function handleDrop(e) {
+  e.preventDefault(); document.getElementById('uploadZone').classList.remove('dragover');
+  if (e.dataTransfer.files.length) processFile(e.dataTransfer.files[0]);
+}
+function processFile(file) {
+  if (!file) return;
+  const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+  if (!['.docx','.pdf','.txt','.doc'].includes(ext)) { alert('Format non supporté. Utilisez .docx, .pdf ou .txt'); return; }
+  document.getElementById('uploadZone').style.display = 'none';
+  document.getElementById('uploadSuccess').style.display = 'flex';
+  document.getElementById('uploadSuccess').innerHTML = `
+    <div class="upload-success">
+      <span style="font-size:1.4rem">✅</span>
+      <div>
+        <div style="font-weight:600;color:var(--green);margin-bottom:.2rem">Fichier reçu</div>
+        <div class="filename">${file.name}</div>
+        <div style="font-size:.78rem;color:var(--mid);margin-top:.2rem">${(file.size/1024).toFixed(1)} Ko — ${new Date().toLocaleTimeString('fr-FR')}</div>
+      </div>
+      <button class="btn-secondary" onclick="resetUpload()" style="margin-left:auto;font-size:.78rem;padding:.35rem .7rem">Changer</button>
+    </div>`;
+}
+function resetUpload() {
+  document.getElementById('uploadZone').style.display = 'block';
+  document.getElementById('uploadSuccess').style.display = 'none';
+  document.getElementById('fileInput').value = '';
+}
+
+renderTable();
+updateTimerDisplay();
+</script>
+</body>
+</html>
